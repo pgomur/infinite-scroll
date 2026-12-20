@@ -1,4 +1,21 @@
-# infinite-scroll
+<p align="center">
+  <img src="public/favicon.svg" width="96" alt="Infinite Scroll logo" />
+</p>
+
+<h1 align="center">Infinite Scroll</h1>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=flat&logo=javascript&logoColor=black" />
+  <img src="https://img.shields.io/badge/WebGL2-990000?style=flat&logo=webgl&logoColor=white" />
+  <img src="https://img.shields.io/badge/Vite-646CFF?style=flat&logo=vite&logoColor=white" />
+  <a href="LICENSE">
+    <img src="https://img.shields.io/badge/License-MIT-8A8A8A?style=flat&logo=github&logoColor=white" />
+  </a>
+</p>
+
+<p align="center">
+  <img src=".github/screenshot.png" alt="The ball painting a trail across the paper" />
+</p>
 
 A single web page with a WebGL ball that rolls across a sheet of paper, painting a trail as you
 scroll down an endless page. On desktop, click it to take control: steer it, make it jump and
