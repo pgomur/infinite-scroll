@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Infinite Scroll · pgomur</title>
+    <meta
+      name="description"
+      content="A ball that rolls, bounces and paints an endless trail as you scroll."
+    />
+    <meta name="author" content="pgomur" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#f7f7f7" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Infinite Scroll · pgomur" />
+    <meta
+      property="og:description"
+      content="A ball that rolls, bounces and paints an endless trail as you scroll."
+    />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icon.png" />
+    <link rel="stylesheet" href="/src/style.css" />
+    <script>
+      (() => {
+        const hex = new URLSearchParams(location.search).get("cl");
+        if (!/^([0-9a-f]{3}){1,2}$/i.test(hex ?? "")) return;
+        const root = document.documentElement.style;
+        root.setProperty("--color-accent", `#${hex}`);
+      })();
+    </script>
+  </head>
+  <body>
+    <div class="shell">
+      <div class="runout" aria-hidden="true"></div>
+    </div>
+    <button
+      class="settings-trigger"
+      type="button"
+      aria-label="Ball settings"
+      aria-controls="settings"
+      aria-expanded="false"
+      hidden
+    ></button>
+    <a
+      class="corner-button github-link"
+      href="https://github.com/pgomur"
+      target="_blank"
+      rel="noopener"
+      aria-label="pgomur on GitHub"
+      title="pgomur on GitHub"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"
+        />
+      </svg>
+    </a>
+    <button
+      class="corner-button reset-button"
+      type="button"
+      aria-label="Start over"
+      title="Start over"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3" />
+        <path d="M4.5 4v4.5H9" />
+      </svg>
+    </button>
+    <form class="settings" id="settings" aria-label="Ball settings" autocomplete="off" hidden>
+      <div class="settings__row" role="group" aria-labelledby="color-label">
+        <span class="settings__name" id="color-label">Ball</span>
+        <div class="settings__swatches">
+          <label class="settings__swatch settings__swatch--theme"
+            ><input
+              class="settings__input"
+              type="radio"
+              name="color"
+              value="theme"
+              aria-label="Theme"
+              checked
+          /></label>
+          <label class="settings__swatch settings__swatch--cycle"
+            ><input
+              class="settings__input"
+              type="radio"
+              name="color"
+              value="cycle"
+              aria-label="Cycle the hue while rolling"
+          /></label>
+          <span class="settings__swatch settings__swatch--custom"
+            ><input
+              class="settings__input"
+              type="radio"
+              name="color"
+              value="custom"
+              aria-label="Custom color"
+              tabindex="-1" /><input
+              class="settings__picker"
+              type="color"
+              name="custom"
+              value="#ff3d7f"
+              aria-label="Pick a custom color"
+          /></span>
+        </div>
+      </div>
+      <div class="settings__row" role="group" aria-labelledby="palette-label">
+        <span class="settings__name" id="palette-label">Palettes</span>
+        <div class="settings__swatches">
+          <label class="settings__swatch settings__swatch--random"
+            ><input
+              class="settings__input"
+              type="radio"
+              name="color"
+              value="random"
+              aria-label="Random palette, click again to reshuffle"
+          /></label>
+          <label class="settings__swatch settings__swatch--gradient"
+            ><input
+              class="settings__input"
+              type="radio"
+              name="color"
+              value="gradient"
+              aria-label="Random gradient, click again to reshuffle"
+          /></label>
+          <label class="settings__swatch settings__swatch--sunset"
+            ><input
+              class="settings__input"
+              type="radio"
+              name="color"
+              value="sunset"
+              aria-label="Sunset"
+          /></label>
+          <label class="settings__swatch settings__swatch--ocean"
+            ><input
+              class="settings__input"
+              type="radio"
+              name="color"
+              value="ocean"
+              aria-label="Ocean"
+          /></label>
+          <label class="settings__swatch settings__swatch--pastel"
+            ><input
+              class="settings__input"
+              type="radio"
+              name="color"
+              value="pastel"
+              aria-label="Pastel"
+          /></label>
+          <label class="settings__swatch settings__swatch--forest"
+            ><input
+              class="settings__input"
+              type="radio"
+              name="color"
+              value="forest"
+              aria-label="Forest"
+          /></label>
+          <label class="settings__swatch settings__swatch--neon"
+            ><input
+              class="settings__input"
+              type="radio"
+              name="color"
+              value="neon"
+              aria-label="Neon"
+          /></label>
+        </div>
+      </div>
+      <div class="settings__row" role="group" aria-labelledby="pattern-label">
+        <span class="settings__name" id="pattern-label">Patterns</span>
+        <div class="settings__swatches">
+          <label class="settings__swatch settings__swatch--pokeball"
+            ><input
+              class="settings__input"
+              type="radio"
+              name="color"
+              value="pokeball"
+              aria-label="Pokéball"
+          /></label>
+          <label class="settings__swatch settings__swatch--beach"
+            ><input
+              class="settings__input"
+              type="radio"
+              name="color"
+              value="beach"
+              aria-label="Beach ball"
+          /></label>
+          <label class="settings__swatch settings__swatch--stripe"
+            ><input
+              class="settings__input"
+              type="radio"
+              name="color"
+              value="stripe"
+              aria-label="Stripe"
+          /></label>
+          <label class="settings__swatch settings__swatch--tennis"
+            ><input
+              class="settings__input"
+              type="radio"
+              name="color"
+              value="tennis"
+              aria-label="Tennis ball"
+          /></label>
+          <label class="settings__swatch settings__swatch--basketball"
+            ><input
+              class="settings__input"
+              type="radio"
+              name="color"
+              value="basketball"
+              aria-label="Basketball"
+          /></label>
+          <label class="settings__swatch settings__swatch--candy"
+            ><input
+              class="settings__input"
+              type="radio"
+              name="color"
+              value="candy"
+              aria-label="Candy cane"
+          /></label>
+        </div>
+      </div>
+      <div class="settings__row" role="group" aria-labelledby="ground-label">
+        <span class="settings__name" id="ground-label">Background</span>
+        <div class="settings__swatches">
+          <label class="settings__swatch settings__swatch--ground" style="--swatch: #f7f7f7"
+            ><input
+              class="settings__input"
+              type="radio"
+              name="ground"
+              value="#f7f7f7"
+              aria-label="Paper"
+              checked
+          /></label>
+          <label class="settings__swatch settings__swatch--ground" style="--swatch: #ebe4d6"
+            ><input
+              class="settings__input"
+              type="radio"
+              name="ground"
+              value="#ebe4d6"
+              aria-label="Sand"
+          /></label>
+          <label class="settings__swatch settings__swatch--ground" style="--swatch: #b8bcc4"
+            ><input
+              class="settings__input"
+              type="radio"
+              name="ground"
+              value="#b8bcc4"
+              aria-label="Stone"
+          /></label>
+          <label class="settings__swatch settings__swatch--ground" style="--swatch: #4a5160"
+            ><input
+              class="settings__input"
+              type="radio"
+              name="ground"
+              value="#4a5160"
+              aria-label="Slate"
+          /></label>
+          <label class="settings__swatch settings__swatch--ground" style="--swatch: #232327"
+            ><input
+              class="settings__input"
+              type="radio"
+              name="ground"
+              value="#232327"
+              aria-label="Graphite"
+          /></label>
+          <label class="settings__swatch settings__swatch--ground" style="--swatch: #0e1220"
+            ><input
+              class="settings__input"
+              type="radio"
+              name="ground"
+              value="#0e1220"
+              aria-label="Night"
+          /></label>
+        </div>
+      </div>
+    </form>
+    <p class="hint" aria-live="polite"></p>
+    <script type="module" src="/src/ball/index.js"></script>
+  </body>
+</html>

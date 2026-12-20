@@ -1,0 +1,753 @@
+@layer reset, tokens, base, layout, components;
+
+@layer reset {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  body,
+  p {
+    margin: 0;
+  }
+  a {
+    color: inherit;
+  }
+  svg {
+    display: block;
+  }
+}
+
+@layer tokens {
+  :root {
+    color-scheme: light;
+
+    --color-paper: #f7f7f7;
+    --color-ink: #303030;
+    --color-accent: #2340c8;
+    --color-muted: #666666;
+    --color-on-accent: #f7f7f7;
+
+    --menu-bg: #1c1c1e;
+    --menu-fg: #f2f2f4;
+    --menu-line: rgb(255 255 255 / 0.08);
+
+    --font:
+      "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+      sans-serif;
+    --text: 1.0625rem;
+
+    --ball: 6rem;
+    --gutter: 2.75rem;
+  }
+  :root[data-ground="dark"] {
+    --color-ink: #f2f2f4;
+    --menu-bg: #2c2c31;
+    --menu-line: rgb(255 255 255 / 0.1);
+  }
+  @media (max-width: 68.75em) {
+    :root {
+      --gutter: 1.875rem;
+    }
+  }
+  @media (max-width: 48.75em) {
+    :root {
+      --gutter: 1.5625rem;
+    }
+  }
+  @media (max-width: 33.75em) {
+    :root {
+      --ball: 5rem;
+      --gutter: 1.375rem;
+    }
+  }
+}
+
+@layer base {
+  html {
+    scrollbar-color: var(--color-accent) var(--color-paper);
+    overscroll-behavior-y: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font: var(--text) / 1.5 var(--font);
+    text-wrap: pretty;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    transition: background-color 0.4s ease;
+  }
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-muted);
+    outline-offset: 0.25rem;
+  }
+}
+
+@layer layout {
+  .runout {
+    block-size: 100lvh;
+    pointer-events: none;
+  }
+}
+
+@layer components {
+  .settings {
+    display: grid;
+    gap: 0;
+    position: fixed;
+    inset-block: var(--gutter) auto;
+    inset-inline-end: calc(var(--gutter) + 2.75rem);
+    z-index: 85;
+    min-inline-size: 13.5rem;
+    padding: 0.375rem 0;
+    border: 1px solid transparent;
+    border-radius: 0.75rem;
+    background: transparent;
+    color: var(--menu-fg);
+    font-size: 0.8125rem;
+    font-weight: 450;
+    line-height: 1.3;
+    letter-spacing: -0.005em;
+    transform-origin: top right;
+    pointer-events: none;
+    transition:
+      background-color 0.15s,
+      border-color 0.15s,
+      box-shadow 0.15s;
+  }
+  .settings--open {
+    border-color: rgb(255 255 255 / 0.06);
+    background: var(--menu-bg);
+    box-shadow:
+      0 2px 4px rgb(0 0 0 / 0.12),
+      0 16px 40px rgb(0 0 0 / 0.22);
+    pointer-events: auto;
+  }
+  :root[data-ground="dark"] .settings--open {
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.1),
+      0 12px 32px rgb(0 0 0 / 0.4);
+  }
+  .settings[hidden],
+  .settings-trigger[hidden] {
+    display: none;
+  }
+
+  .settings__row {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: stretch;
+    gap: 0.5rem;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0.75rem 0.875rem;
+    border: 0;
+    perspective: 400px;
+    visibility: hidden;
+    transition: visibility 0.2s;
+  }
+  .settings__row + .settings__row {
+    border-block-start: 1px solid var(--menu-line);
+  }
+  .settings--open .settings__row {
+    visibility: visible;
+    transition: visibility 0s;
+  }
+  .settings__name {
+    align-self: flex-start;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    opacity: 0.55;
+    transform: translateY(0.25rem);
+  }
+  .settings__name {
+    transform-origin: 150% 50%;
+  }
+  .settings__name,
+  .settings__swatch {
+    transition:
+      opacity 0.12s linear,
+      transform 0.15s ease-in;
+  }
+  .settings--open .settings__name,
+  .settings--open .settings__swatch {
+    transform: none;
+    transition:
+      opacity 0.16s linear,
+      transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition-delay: calc(var(--rank, 0) * 0.025s);
+  }
+  .settings__swatches {
+    display: grid;
+    flex: 1;
+    grid-template-columns: repeat(7, auto);
+    justify-content: space-between;
+    gap: 0.625rem;
+    transform-origin: 150% 50%;
+    transition:
+      opacity 0.12s linear,
+      transform 0.15s ease-in;
+  }
+  .settings--open .settings__swatches {
+    transition:
+      opacity 0.16s linear,
+      transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition-delay: calc(var(--rank, 0) * 0.025s);
+  }
+  .settings__swatch {
+    position: relative;
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    border-radius: 50%;
+    background: var(--swatch);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.15);
+    cursor: pointer;
+    opacity: 0;
+    transform: translateY(0.25rem);
+  }
+  .settings--open .settings__swatch {
+    opacity: 1;
+  }
+  .settings__swatch:has(:focus-visible) {
+    border-radius: 999px;
+    outline: 2px solid rgb(255 255 255 / 0.5);
+    outline-offset: 0.125rem;
+  }
+  .settings__swatch:has(:checked) {
+    outline: 1.5px solid var(--menu-fg);
+    outline-offset: 2px;
+  }
+  .settings__swatch--ground {
+    border-radius: 0.3125rem;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.25);
+  }
+  .settings__input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .settings__picker {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .settings__swatch--theme {
+    --swatch: var(--color-accent);
+  }
+  .settings__swatch--cycle {
+    --swatch: conic-gradient(in oklch longer hue, oklch(0.7 0.2 30), oklch(0.7 0.2 30));
+  }
+  .settings__swatch--custom {
+    --swatch: var(--settings-custom, #ff3d7f);
+  }
+  .settings__swatch--random {
+    --swatch: var(--settings-random);
+  }
+  .settings__swatch--gradient {
+    --swatch: var(--settings-gradient);
+  }
+  .settings__swatch--pokeball {
+    --swatch: linear-gradient(#ff4100 0 43%, #000 43% 57%, #fff 57%);
+  }
+  .settings__swatch--sunset {
+    --swatch: conic-gradient(#ff5f6d 0% 25%, #ff8a5c 25% 50%, #ffb26b 50% 75%, #ffd88a 75% 100%);
+  }
+  .settings__swatch--ocean {
+    --swatch: conic-gradient(#03045e 0% 25%, #0077b6 25% 50%, #00b4d8 50% 75%, #90e0ef 75% 100%);
+  }
+  .settings__swatch--pastel {
+    --swatch: conic-gradient(
+      #ffadad 0% 16.67%,
+      #ffd6a5 16.67% 33.33%,
+      #fdffb6 33.33% 50%,
+      #caffbf 50% 66.67%,
+      #9bf6ff 66.67% 83.33%,
+      #bdb2ff 83.33% 100%
+    );
+  }
+  .settings__swatch--forest {
+    --swatch: conic-gradient(#1b4332 0% 25%, #2d6a4f 25% 50%, #52b788 50% 75%, #b7e4c7 75% 100%);
+  }
+  .settings__swatch--neon {
+    --swatch: conic-gradient(
+      #ff006e 0% 20%,
+      #fb5607 20% 40%,
+      #ffbe0b 40% 60%,
+      #3a86ff 60% 80%,
+      #8338ec 80% 100%
+    );
+  }
+  .settings__swatch--beach {
+    --swatch:
+      radial-gradient(circle, #f7f5ef 0 18%, transparent 19%),
+      conic-gradient(
+        #e63946 0 60deg,
+        #ffd60a 0 120deg,
+        #1d70d6 0 180deg,
+        #2a9d8f 0 240deg,
+        #ff7f11 0 300deg,
+        #f4f1ea 0
+      );
+  }
+  .settings__swatch--stripe {
+    --swatch: linear-gradient(#f7f5ef 0 28%, #c1121f 28% 72%, #f7f5ef 72%);
+  }
+  .settings__swatch--tennis {
+    --swatch:
+      radial-gradient(circle at -10% 50%, transparent 52%, #f7f7f2 53% 60%, transparent 61%),
+      radial-gradient(circle at 110% 50%, transparent 52%, #f7f7f2 53% 60%, transparent 61%),
+      #d4ec3f;
+  }
+  .settings__swatch--basketball {
+    --swatch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='10' fill='%23d9661f'/%3E%3Cpath d='M10 0v20M0 10h20M2.93 2.93Q8.87 10 2.93 17.07M17.07 2.93Q11.13 10 17.07 17.07' fill='none' stroke='%231a1a1a' stroke-width='1.5'/%3E%3C/svg%3E")
+      center / cover;
+  }
+  .settings__swatch--candy {
+    --swatch: repeating-linear-gradient(45deg, #e63946 0 3px, #f7f5ef 3px 6px);
+  }
+
+  .settings-trigger {
+    position: fixed;
+    inset-block: calc(var(--gutter) + 2.75rem) auto;
+    inset-inline-end: var(--gutter);
+    z-index: 85;
+    display: grid;
+    place-items: center;
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--menu-bg);
+    color: var(--color-ink);
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.12),
+      0 6px 16px rgb(0 0 0 / 0.16);
+    cursor: pointer;
+    opacity: 0;
+    transform: translateX(2rem) rotateY(-5deg);
+    visibility: hidden;
+    transition:
+      opacity 0.2s linear,
+      transform 0.4s cubic-bezier(0.7, 0, 0.7, 0.3) 0.1s,
+      visibility 0.5s,
+      background-color 0.1s,
+      box-shadow 0.1s;
+  }
+  .settings-trigger--visible {
+    opacity: 1;
+    transform: none;
+    visibility: visible;
+    transition:
+      opacity 0.3s linear 0.05s,
+      transform 0.45s cubic-bezier(0.3, 0.7, 0.2, 1.25) 0.05s,
+      visibility 0s,
+      background-color 0.1s,
+      box-shadow 0.1s;
+  }
+  .settings-trigger::before {
+    content: "";
+    inline-size: 1.125rem;
+    block-size: 0.25rem;
+    background: radial-gradient(circle closest-side, var(--menu-fg) 85%, transparent) 0 50% /
+      0.375rem 0.25rem repeat-x;
+    transition: background-color 0.3s cubic-bezier(0.3, 0.7, 0, 1);
+  }
+  .settings-trigger:hover,
+  .settings-trigger[aria-expanded="true"] {
+    background: #000;
+    color: var(--menu-fg);
+  }
+  :root[data-ground="dark"] .settings-trigger {
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.1),
+      0 12px 32px rgb(0 0 0 / 0.4);
+  }
+
+  .ball__trail {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    z-index: -1;
+    inline-size: 100%;
+    block-size: 100dvh;
+    pointer-events: none;
+  }
+  .ball__marks {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    z-index: -1;
+    inline-size: 100%;
+    overflow: clip;
+    pointer-events: none;
+    --mark: rgb(40 36 30 / 0.42);
+    --mark-text: rgb(40 36 30 / 0.45);
+  }
+  :root[data-ground="dark"] .ball__marks {
+    --mark: rgb(255 250 240 / 0.36);
+    --mark-text: rgb(255 250 240 / 0.4);
+  }
+  .ball__mark {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: 0;
+    color: var(--mark-text);
+  }
+  .ball__line {
+    position: absolute;
+    inset-block-start: -6px;
+    inset-inline-start: 0;
+    overflow: visible;
+    mask: linear-gradient(90deg, transparent, #000 10%, #000 65%, transparent 88%);
+  }
+  .ball__line path {
+    fill: none;
+    stroke: var(--mark);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+  }
+  .ball__line .ball__line--echo {
+    stroke-width: 1.2;
+    opacity: 0.65;
+  }
+  .ball__label {
+    position: absolute;
+    inset-block-end: 0.625rem;
+    inset-inline-start: var(--gutter);
+    overflow: visible;
+    transform-origin: left bottom;
+  }
+  .ball__label path {
+    fill: none;
+    stroke: var(--mark-text);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .ball__label .ball__line--echo {
+    stroke-width: 1.1;
+    opacity: 0.55;
+  }
+  .shell:has(> .ball__trail) {
+    isolation: isolate;
+  }
+  .ball__sphere {
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    z-index: 80;
+    inline-size: var(--ball);
+    block-size: var(--ball);
+    pointer-events: none;
+  }
+  .ball__shadow,
+  .ball__contact {
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    z-index: 79;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .ball__shadow {
+    inline-size: calc(var(--ball) * 1.5);
+    block-size: calc(var(--ball) * 1.5);
+    background: radial-gradient(
+      closest-side,
+      rgb(0 0 0 / 0.26),
+      rgb(0 0 0 / 0.14) 40%,
+      rgb(0 0 0 / 0.05) 72%,
+      rgb(0 0 0 / 0)
+    );
+    filter: blur(2px);
+  }
+  .ball__contact {
+    inline-size: calc(var(--ball) * 1.1667);
+    block-size: calc(var(--ball) * 1.1667);
+    background: radial-gradient(
+      closest-side,
+      rgb(0 0 0 / 0.42) 80%,
+      rgb(0 0 0 / 0.15) 88%,
+      rgb(0 0 0 / 0)
+    );
+  }
+  .ball__handle {
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    z-index: 81;
+    inline-size: var(--ball);
+    block-size: var(--ball);
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+  }
+
+  .hint {
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: calc(var(--gutter) + env(safe-area-inset-bottom, 0px));
+    z-index: 70;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem 0.75rem;
+    inline-size: fit-content;
+    max-inline-size: calc(100% - 2 * var(--gutter));
+    margin: 0 auto;
+    padding: 0.5625rem 1rem;
+    border-radius: 999px;
+    background: var(--menu-bg);
+    color: var(--menu-fg);
+    font-size: 0.8125rem;
+    font-weight: 450;
+    line-height: 1.3;
+    text-align: center;
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.1),
+      0 8px 24px rgb(0 0 0 / 0.14);
+    pointer-events: none;
+    opacity: 0;
+    translate: 0 0.5rem;
+    transition:
+      opacity 0.3s ease,
+      translate 0.3s ease;
+  }
+  .hint--visible {
+    opacity: 1;
+    translate: 0 0;
+  }
+  .hint__item + .hint__item::before {
+    content: "·";
+    margin-inline-end: 0.75rem;
+    opacity: 0.45;
+  }
+  :root[data-ground="dark"] .hint {
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1);
+  }
+
+  .gauge {
+    --tick: 10px;
+    position: fixed;
+    inset-block: 50% auto;
+    inset-inline-end: calc(var(--gutter) * 0.6);
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    translate: 0 -50%;
+    color: var(--color-ink);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+  .gauge--dragging {
+    cursor: grabbing;
+  }
+  .gauge__ruler {
+    position: relative;
+    order: 2;
+    inline-size: 1.75rem;
+    block-size: min(20rem, 50vh);
+  }
+  .gauge__ruler::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(to bottom, currentColor 1px, transparent 1px),
+      linear-gradient(to bottom, currentColor 1px, transparent 1px);
+    background-size:
+      1.125rem calc(var(--tick) * 10),
+      0.5625rem var(--tick);
+    background-position:
+      right var(--offset, 0px),
+      right var(--offset, 0px);
+    background-repeat: repeat-y;
+    opacity: 0.35;
+    mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent);
+  }
+  .gauge__ruler::after {
+    content: "";
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-end: 0;
+    inline-size: 100%;
+    block-size: 2px;
+    border-radius: 1px;
+    background: currentColor;
+    translate: 0 -50%;
+  }
+  .gauge__mark {
+    position: absolute;
+    inset-block-start: calc(50% - 4px);
+    inset-inline-start: -0.375rem;
+    inline-size: calc(100% + 0.375rem);
+    block-size: 8px;
+    overflow: visible;
+    color: #d8392b;
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+  :root[data-ground="dark"] .gauge__mark {
+    color: #ff6a55;
+  }
+  .gauge__mark--shown {
+    opacity: 0.75;
+  }
+  .gauge__mark path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .gauge__mark .gauge__echo {
+    stroke-width: 1;
+    opacity: 0.5;
+  }
+  .gauge__mark--hit {
+    animation: gauge-hit 0.9s ease-out;
+  }
+  .gauge__mark--hit path {
+    stroke-dasharray: 1 1.2;
+    animation: gauge-trace 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .gauge__mark--hit .gauge__echo {
+    animation-delay: 0.08s;
+    animation-fill-mode: backwards;
+  }
+  @keyframes gauge-hit {
+    25% {
+      opacity: 1;
+    }
+  }
+  @keyframes gauge-trace {
+    from {
+      stroke-dashoffset: 1;
+      stroke-opacity: 0;
+    }
+    8% {
+      stroke-opacity: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  .gauge__value {
+    order: 1;
+    margin-inline-end: 0.75rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+    opacity: 0.6;
+    white-space: nowrap;
+  }
+
+  .settings__swatch--custom {
+    display: grid;
+    place-items: center;
+  }
+  .settings__swatch--custom::after {
+    content: "";
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    background:
+      linear-gradient(#fff, #fff) center / 100% 2px no-repeat,
+      linear-gradient(#fff, #fff) center / 2px 100% no-repeat;
+    filter: drop-shadow(0 0 1px rgb(0 0 0 / 0.35));
+    pointer-events: none;
+  }
+
+  .gauge::before {
+    content: "";
+    position: absolute;
+    inset: -1rem -0.75rem;
+  }
+  .gauge__ruler::before,
+  .gauge__value {
+    transition: opacity 0.2s;
+  }
+  .gauge:hover .gauge__ruler::before,
+  .gauge--dragging .gauge__ruler::before {
+    opacity: 0.6;
+  }
+  .gauge:hover .gauge__value,
+  .gauge--dragging .gauge__value {
+    opacity: 0.9;
+  }
+
+  .corner-button {
+    position: fixed;
+    inset-inline-end: var(--gutter);
+    padding: 0;
+    border: 0;
+    cursor: pointer;
+    z-index: 85;
+    display: grid;
+    place-items: center;
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
+    border-radius: 50%;
+    background: var(--menu-bg);
+    color: var(--menu-fg);
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.12),
+      0 6px 16px rgb(0 0 0 / 0.16);
+    transition: background-color 0.15s;
+  }
+  .corner-button:hover,
+  .corner-button:focus-visible {
+    background: #000;
+  }
+  .corner-button svg {
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    fill: currentColor;
+  }
+  :root[data-ground="dark"] .corner-button {
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.1),
+      0 12px 32px rgb(0 0 0 / 0.4);
+  }
+
+  .github-link {
+    inset-block-start: var(--gutter);
+  }
+  .reset-button {
+    inset-block-start: calc(var(--gutter) + 5.5rem);
+  }
+  .reset-button svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: rotate 0.4s cubic-bezier(0.3, 0.7, 0.2, 1);
+  }
+  .reset-button:active svg {
+    rotate: -120deg;
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "name": "infinite-scroll",
+  "version": "1.0.0",
+  "description": "A ball that rolls, bounces and paints an endless trail as you scroll.",
+  "author": "pgomur",
+  "license": "MIT",
+  "homepage": "https://pgomur.github.io/infinite-scroll/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pgomur/infinite-scroll.git"
+  },
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "prettier": "^3.9.10",
+    "vite": "^8.4.4"
+  }
+}
