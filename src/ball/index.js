@@ -38,10 +38,11 @@ const coarse = matchMedia("(hover: none), (pointer: coarse)");
 
 const HINTS = {
   start: () => [coarse.matches ? "Swipe up to run" : "Click the ball to play"],
-  play: () =>
-    coarse.matches
-      ? ["Drag to roll", "Swipe up to run", "Double-tap to let go"]
-      : ["Move to roll", "Click to jump", "Scroll to run", "Double-click to let go"],
+  play: () => ["Move to roll", "Click to jump", "Scroll to run", "Double-click to let go"],
+  keys: () => ["Arrow keys on the ruler to run", "Esc to let go"],
+  still: () => [
+    moving.matches ? "This page needs WebGL2 to run" : "Animation is off: reduced motion is on",
+  ],
 };
 
 function element(tag, className, hidden = true) {
@@ -147,6 +148,7 @@ let deepest = 0;
 let ink = [0, 0, 0];
 let rolling = 0;
 let lastTap = null;
+let keyed = false;
 let charge = 0;
 const CHARGE = 650;
 let squish = 0;
@@ -602,11 +604,13 @@ function wake() {
   frame = requestAnimationFrame(step);
 }
 
-function release() {
+function release(event) {
   if (coarse.matches || performance.now() - letGoAt < 600) return;
   parked = false;
+  keyed = event?.detail === 0;
   handle.remove();
-  hint.show(HINTS.play(), { duration: 6000 });
+  hint.show(keyed ? HINTS.keys() : HINTS.play(), { duration: 6000 });
+  if (keyed) gauge.node.focus();
   target = null;
   if (typeof window.DeviceOrientationEvent?.requestPermission === "function") {
     DeviceOrientationEvent.requestPermission()
@@ -648,6 +652,8 @@ function letGo() {
   tilt = null;
   glide = 0;
   document.body.append(handle);
+  if (keyed) handle.focus();
+  keyed = false;
   hint.show(HINTS.start(), { delay: 500, duration: 5000 });
   wake();
 }
@@ -782,9 +788,10 @@ function carry() {
 }
 
 function dive(event) {
-  wheeling = true;
-  const distance = event.deltaY * (event.deltaMode === 1 ? 16 : 1);
+  const unit = [1, 16, innerHeight][event.deltaMode] ?? 1;
+  const distance = event.deltaY * unit;
   if (!travel(distance, event)) return;
+  wheeling = true;
   const now = performance.now();
   const gap = wheel ? (now - wheel.time) / 1000 : 1;
   const speed = distance / Math.min(Math.max(gap, 0.016), 0.15);
@@ -794,6 +801,7 @@ function dive(event) {
   settle = setTimeout(() => {
     glide = wheel.speed * 0.45;
     wheel = null;
+    wheeling = false;
     wake();
   }, 90);
 }
@@ -868,8 +876,15 @@ function apply() {
   wake();
 }
 
+function still() {
+  document.documentElement.classList.add("still");
+  document.querySelector(".reset-button")?.setAttribute("hidden", "");
+  document.body.append(element("div", "ball__still"));
+  hint.show(HINTS.still());
+}
+
 function start() {
-  if (!moving.matches || !sphere || !trail) return;
+  if (!moving.matches || !sphere || !trail) return still();
   (document.querySelector(".shell") ?? document.body).prepend(marks, trailCanvas);
   document.body.append(gauge.node, shadow, contact, sphereCanvas, handle);
   resize();
@@ -917,6 +932,14 @@ function start() {
   addEventListener("touchstart", touch, { passive: true });
   addEventListener("touchmove", touch, { passive: true });
   addEventListener("wheel", dive, { passive: false });
+  document.addEventListener(
+    "keydown",
+    (event) => {
+      if (event.key !== "Escape" || parked || document.querySelector(".settings--open")) return;
+      letGo();
+    },
+    true,
+  );
   addEventListener("touchstart", drag, { passive: true });
   addEventListener("touchmove", drag, { passive: false });
   addEventListener("touchend", drag, { passive: true });

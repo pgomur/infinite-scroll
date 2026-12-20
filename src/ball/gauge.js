@@ -9,11 +9,17 @@ function format(meters) {
 export function createGauge({ onDrag, every = 100 } = {}) {
   const node = document.createElement("div");
   node.className = "gauge";
-  node.setAttribute("aria-hidden", "true");
+  node.tabIndex = 0;
+  node.setAttribute("role", "spinbutton");
+  node.setAttribute("aria-label", "Distance run");
+  node.setAttribute("aria-valuemin", "0");
+  node.setAttribute("aria-valuenow", "0");
+  node.setAttribute("aria-valuetext", "0 m");
   const ruler = document.createElement("div");
   ruler.className = "gauge__ruler";
   const value = document.createElement("span");
   value.className = "gauge__value";
+  value.setAttribute("aria-hidden", "true");
   const mark = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   mark.setAttribute("class", "gauge__mark");
   mark.setAttribute("viewBox", "0 -4 28 8");
@@ -28,6 +34,7 @@ export function createGauge({ onDrag, every = 100 } = {}) {
   let side = 0;
   let goalSeen = null;
   let shown = "";
+  let spoken = 0;
   let grab = null;
 
   node.addEventListener("pointerdown", (event) => {
@@ -48,6 +55,20 @@ export function createGauge({ onDrag, every = 100 } = {}) {
     node.classList.remove("gauge--dragging");
   };
   node.addEventListener("pointerup", release);
+  const STEPS = {
+    ArrowUp: 1,
+    ArrowRight: 1,
+    ArrowDown: -1,
+    ArrowLeft: -1,
+    PageUp: 10,
+    PageDown: -10,
+  };
+  node.addEventListener("keydown", (event) => {
+    const meters = event.key === "Home" ? -Infinity : STEPS[event.key];
+    if (meters === undefined) return;
+    event.preventDefault();
+    onDrag?.(meters === -Infinity ? -Number.MAX_SAFE_INTEGER : meters * PIXELS_PER_METER);
+  });
   node.addEventListener("pointercancel", release);
 
   return {
@@ -75,6 +96,12 @@ export function createGauge({ onDrag, every = 100 } = {}) {
       goalSeen = goal;
       const text = format(meters);
       if (text !== shown) value.textContent = shown = text;
+      const whole = Math.floor(meters);
+      if (whole !== spoken) {
+        spoken = whole;
+        node.setAttribute("aria-valuenow", String(whole));
+        node.setAttribute("aria-valuetext", `${whole} m`);
+      }
     },
   };
 }

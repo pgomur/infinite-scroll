@@ -41,6 +41,7 @@
   }
   :root[data-ground="dark"] {
     --color-ink: #f2f2f4;
+    --color-muted: #a1a1aa;
     --menu-bg: #2c2c31;
     --menu-line: rgb(255 255 255 / 0.1);
   }
@@ -137,7 +138,8 @@
       0 12px 32px rgb(0 0 0 / 0.4);
   }
   .settings[hidden],
-  .settings-trigger[hidden] {
+  .settings-trigger[hidden],
+  .corner-button[hidden] {
     display: none;
   }
 
@@ -171,8 +173,6 @@
     text-transform: uppercase;
     opacity: 0.55;
     transform: translateY(0.25rem);
-  }
-  .settings__name {
     transform-origin: 150% 50%;
   }
   .settings__name,
@@ -505,6 +505,21 @@
     cursor: pointer;
   }
 
+  .ball__still {
+    position: fixed;
+    inset: 50% auto auto 50%;
+    inline-size: var(--ball);
+    block-size: var(--ball);
+    border-radius: 50%;
+    translate: -50% -50%;
+    background: radial-gradient(
+      circle at 36% 30%,
+      color-mix(in srgb, var(--color-accent), #fff 35%),
+      var(--color-accent) 55%,
+      color-mix(in srgb, var(--color-accent), #000 40%)
+    );
+    box-shadow: 0.75rem 1rem 1.5rem rgb(0 0 0 / 0.18);
+  }
   .hint {
     position: fixed;
     inset-inline: 0;
@@ -561,6 +576,10 @@
     cursor: grab;
     touch-action: none;
     user-select: none;
+  }
+  .gauge:focus-visible {
+    outline-offset: 0.375rem;
+    border-radius: 0.375rem;
   }
   .gauge--dragging {
     cursor: grabbing;

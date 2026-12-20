@@ -11,10 +11,7 @@ import {
 } from "./shaders.js";
 
 export function createSphere(canvas) {
-  const gl = canvas.getContext("webgl2", {
-    preserveDrawingBuffer: true,
-    antialias: false,
-  });
+  const gl = canvas.getContext("webgl2", { antialias: false });
   if (!gl) return null;
   let ball = null;
   let drawn = null;
@@ -75,15 +72,14 @@ export function createTrail(canvas) {
   let layer = null;
   let data = new Float32Array(STROKE_SIZE * 4096);
   let count = 0;
+  let origin = 0;
 
   function setup() {
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    strokes = shape(gl, compile(gl, STROKE_VERTEX, STROKE_FRAGMENT, ["view", "scroll", "ratio"]), [
+    strokes = shape(gl, compile(gl, STROKE_VERTEX, STROKE_FRAGMENT, ["view", "ratio"]), [
       ["center", 2],
       ["size", 1],
-      ["facing", 2],
-      ["cut", 1],
       ["tint", 3],
     ]);
     finish = shape(
@@ -104,6 +100,7 @@ export function createTrail(canvas) {
 
   function target() {
     const { width, height } = canvas;
+    if (!width || !height) return null;
     if (layer && layer.width === width && layer.height === height) return layer;
     if (layer) {
       gl.deleteTexture(layer.texture);
@@ -119,6 +116,14 @@ export function createTrail(canvas) {
     const buffer = gl.createFramebuffer();
     gl.bindFramebuffer(gl.FRAMEBUFFER, buffer);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, result, 0);
+    const ready = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    if (!ready) {
+      gl.deleteTexture(result);
+      gl.deleteFramebuffer(buffer);
+      layer = null;
+      return null;
+    }
     layer = { width, height, texture: result, buffer };
     return layer;
   }
@@ -131,14 +136,11 @@ export function createTrail(canvas) {
     }
     const o = count * STROKE_SIZE;
     data[o] = x;
-    data[o + 1] = y;
+    data[o + 1] = y - origin;
     data[o + 2] = size;
-    data[o + 3] = 0;
-    data[o + 4] = 0;
-    data[o + 5] = -1e6;
-    data[o + 6] = r;
-    data[o + 7] = g;
-    data[o + 8] = b;
+    data[o + 3] = r;
+    data[o + 4] = g;
+    data[o + 5] = b;
     count++;
   }
 
@@ -191,10 +193,12 @@ export function createTrail(canvas) {
   function draw({ points, splashes, band, width, height, ratio, radius, life, now, lamp, grain }) {
     if (gl.isContextLost()) return;
     const surface = target();
+    if (!surface) return;
     gl.bindFramebuffer(gl.FRAMEBUFFER, surface.buffer);
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
+    origin = band;
     const top = band - radius * 2;
     const bottom = band + height + radius * 2;
 
@@ -207,7 +211,6 @@ export function createTrail(canvas) {
       gl.bindBuffer(gl.ARRAY_BUFFER, instances);
       gl.bufferData(gl.ARRAY_BUFFER, data.subarray(0, count * STROKE_SIZE), gl.STREAM_DRAW);
       gl.uniform2f(uniforms.view, width, height);
-      gl.uniform1f(uniforms.scroll, band);
       gl.uniform1f(uniforms.ratio, ratio);
       gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
     }

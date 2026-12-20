@@ -1,5 +1,9 @@
 import { clamp } from "./math.js";
 
+const AHEAD = 3000;
+const BEHIND = 200000;
+const LEAP = 20000;
+
 export function createPath(random = Math.random) {
   const points = [{ at: 0, x: 0.5, y: 0.5 }];
   const between = (min, max) => min + random() * (max - min);
@@ -31,7 +35,10 @@ export function createPath(random = Math.random) {
   }
 
   function extend(run) {
-    while (last().at < run + 3000) step();
+    if (run < points[0].at) points.splice(0, points.length, { ...points[0], at: run - AHEAD });
+    if (last().at < run - LEAP) points.push({ ...last(), at: run - AHEAD });
+    while (last().at < run + AHEAD) step();
+    while (points.length > 3 && points[1].at < run - BEHIND) points.shift();
   }
 
   function at(run) {

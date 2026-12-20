@@ -5,9 +5,8 @@ const number = (value) => value.toFixed(6);
 
 const CLIP = `
   uniform vec2 view;
-  uniform float scroll;
   vec4 toClip(vec2 at) {
-    return vec4(at.x / view.x * 2.0 - 1.0, 1.0 - (at.y - scroll) / view.y * 2.0, 0.0, 1.0);
+    return vec4(at.x / view.x * 2.0 - 1.0, 1.0 - at.y / view.y * 2.0, 0.0, 1.0);
   }`;
 
 export const BALL_VERTEX = `#version 300 es
@@ -117,21 +116,15 @@ export const STROKE_VERTEX = `#version 300 es
   in vec2 corner;
   in vec2 center;
   in float size;
-  in vec2 facing;
-  in float cut;
   in vec3 tint;
   uniform float ratio;
   out vec2 local;
   flat out float vSize;
-  flat out vec2 vFacing;
-  flat out float vCut;
   flat out vec3 vTint;
   ${CLIP}
   void main() {
     local = corner * (size + 1.0 / ratio);
     vSize = size;
-    vFacing = facing;
-    vCut = cut;
     vTint = tint;
     gl_Position = toClip(center + local);
   }`;
@@ -140,14 +133,11 @@ export const STROKE_FRAGMENT = `#version 300 es
   precision highp float;
   in vec2 local;
   flat in float vSize;
-  flat in vec2 vFacing;
-  flat in float vCut;
   flat in vec3 vTint;
   out vec4 color;
   uniform float ratio;
   void main() {
-    float a = clamp((vSize - length(local)) * ratio + 0.5, 0.0, 1.0) *
-      clamp((dot(local, vFacing) - vCut) * ratio + 0.5, 0.0, 1.0);
+    float a = clamp((vSize - length(local)) * ratio + 0.5, 0.0, 1.0);
     if (a <= 0.0) discard;
     color = vec4(vTint * a, a);
   }`;

@@ -19,7 +19,7 @@ export const KEEP = 20;
 export const MAX_POINTS = 6000;
 export const MAX_SPLASHES = 300;
 export const BAND = 1.6;
-export const STROKE_SIZE = 9;
+export const STROKE_SIZE = 6;
 
 export const RISE = 1.5;
 
