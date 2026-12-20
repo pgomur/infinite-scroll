@@ -5,7 +5,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/title-dark.svg" />
-    <img src=".github/title-light.svg" alt="Infinite Scroll" height="64" />
+    <img src=".github/title-light.svg" alt="Infinite Scroll" height="56" />
   </picture>
 </p>
 
