@@ -135,6 +135,7 @@ let rotation = [0, 0, 0, 1];
 let target = null;
 let parked = true;
 let tilt = null;
+let finger = null;
 let level = null;
 let glare = null;
 let lamp = LIGHT;
@@ -705,20 +706,29 @@ function touch(event) {
     if (event.target.closest?.(".settings, .settings-trigger, .corner-button, .gauge")) return;
     if (twice(event.touches[0])) return letGo();
   }
-  if (tilt) {
-    if (event.type === "touchstart") {
-      charge = performance.now();
-      wake();
-    }
-    return;
-  }
   const { clientX, clientY } = event.touches[0];
+  if (event.type === "touchstart") {
+    finger = { x: clientX, y: clientY, steering: !tilt };
+    if (tilt) charge = performance.now();
+  } else if (finger && !finger.steering) {
+    if (Math.hypot(clientX - finger.x, clientY - finger.y) < 12) return;
+    finger.steering = true;
+    charge = 0;
+  }
+  if (!finger?.steering) return wake();
+  tilt = null;
   target = [clientX, clientY];
   wake();
 }
 
+function untouch() {
+  const tapped = finger && !finger.steering;
+  finger = null;
+  if (tapped) launch();
+}
+
 function orient({ beta, gamma }) {
-  if (parked || beta == null || gamma == null) return;
+  if (parked || finger || beta == null || gamma == null) return;
   level ??= beta;
   const x = Math.sin((gamma * Math.PI) / 180);
   const y = Math.sin(((beta - level) * Math.PI) / 180);
@@ -895,7 +905,8 @@ function start() {
   });
   addEventListener("pointerdown", jump, { passive: true });
   addEventListener("pointerup", (event) => event.pointerType === "mouse" && launch());
-  addEventListener("touchend", () => tilt && launch(), { passive: true });
+  addEventListener("touchend", untouch, { passive: true });
+  addEventListener("touchcancel", untouch, { passive: true });
   addEventListener("pointercancel", () => (charge = 0));
   addEventListener("blur", () => (charge = 0));
   addEventListener("touchstart", touch, { passive: true });
