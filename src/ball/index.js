@@ -22,7 +22,7 @@ import {
   WIDE,
 } from "./constants.js";
 import { readColor } from "./color.js";
-import { clamp, normalize, spin } from "./math.js";
+import { normalize, spin } from "./math.js";
 import { createGauge, PIXELS_PER_METER } from "./gauge.js";
 import { createHint } from "./hint.js";
 import { createMenu } from "./menu.js";
@@ -37,7 +37,7 @@ const moving = matchMedia("(prefers-reduced-motion: no-preference)");
 const coarse = matchMedia("(hover: none), (pointer: coarse)");
 
 const HINTS = {
-  start: () => [coarse.matches ? "Tap the ball to play" : "Click the ball to play"],
+  start: () => [coarse.matches ? "Swipe up to run" : "Click the ball to play"],
   play: () =>
     coarse.matches
       ? ["Drag to roll", "Swipe up to run", "Double-tap to let go"]
@@ -147,7 +147,6 @@ let deepest = 0;
 let ink = [0, 0, 0];
 let rolling = 0;
 let lastTap = null;
-let sway = 0;
 let charge = 0;
 const CHARGE = 650;
 let squish = 0;
@@ -228,16 +227,6 @@ function home() {
   const [px] = path.at(run);
   const x = margin + px * Math.max(width - 2 * margin, 0);
   return [width / 2 + (x - width / 2) * ease, height / 2];
-}
-
-function weave(x, dt) {
-  const active = !parked && coarse.matches ? clamp((Math.abs(rolling) - 80) / 400, 0, 1) : 0;
-  sway += (active - sway) * Math.min(dt * 3, 1);
-  if (sway < 0.001) return x;
-  const margin = radius * 1.3;
-  const room = Math.max(viewWidth - 2 * margin, 0);
-  const offset = (path.at(overrun())[0] - 0.5) * room * 0.7 * sway;
-  return clamp(x + offset, margin, viewWidth - margin);
 }
 
 function slide() {
@@ -452,7 +441,7 @@ function step(now) {
 
   if (parked) target = home();
   const ty = target ? target[1] + camera() : position[1];
-  const tx = target ? weave(target[0], dt) : position[0];
+  const tx = target ? target[0] : position[0];
   const grounded = height === 0;
   if (grounded) {
     const ax = tilt
@@ -491,7 +480,6 @@ function step(now) {
 
   const resting =
     !charge &&
-    sway < 0.001 &&
     Math.abs(squish) < 0.001 &&
     Math.abs(squishSpeed) < 0.01 &&
     !glide &&
@@ -612,7 +600,7 @@ function wake() {
 }
 
 function release() {
-  if (performance.now() - letGoAt < 600) return;
+  if (coarse.matches || performance.now() - letGoAt < 600) return;
   parked = false;
   handle.remove();
   hint.show(HINTS.play(), { duration: 6000 });
