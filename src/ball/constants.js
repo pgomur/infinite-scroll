@@ -21,7 +21,7 @@ export const MAX_SPLASHES = 300;
 export const BAND = 1.6;
 export const STROKE_SIZE = 9;
 
-export const UNWIND = 4;
+export const RISE = 1.5;
 
 export const BANDS = 8;
 export const LIGHT = normalize([-0.45, -0.55, -0.7]);

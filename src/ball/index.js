@@ -18,7 +18,7 @@ import {
   TOP_SPEED,
   TRAIL_LIFE,
   TURN,
-  UNWIND,
+  RISE,
   WIDE,
 } from "./constants.js";
 import { readColor } from "./color.js";
@@ -71,7 +71,7 @@ const gauge = createGauge({
   onDrag(distance) {
     plunge = Math.max(0, plunge + distance);
     glide = 0;
-    unwind = 0;
+    rise = 1;
     wake();
   },
 });
@@ -157,13 +157,16 @@ let ground = [1, 1, 1];
 let depth = 0;
 let depthSpeed = 0;
 let plunge = 0;
-let unwind = 0;
+let rise = 1;
 let glide = 0;
 let fling = 0;
 let swipe = null;
 let flow = null;
 let touching = false;
 let wheeling = false;
+let wheel = null;
+let settle = 0;
+const DRIFT = 0.7;
 let handed = false;
 let lastScroll = 0;
 
@@ -504,7 +507,7 @@ function mark(now, { grounded, jumped, climbing, speed, dt }) {
     return;
   }
   const gap = jumped || !grounded || !previous || previous.lifted;
-  const pace = climbing && unwind ? speed / unwind : speed;
+  const pace = climbing ? speed / rise : speed;
   const goal = radius * (THIN + (WIDE - THIN) * Math.exp(-pace / 200));
   if (gap) stroke = radius * THIN;
   const ease = goal > stroke ? SWELL : NARROW;
@@ -737,23 +740,23 @@ function bottomed() {
 }
 
 function shove(distance) {
-  if (distance > 0) unwind = 0;
-  else unwind ||= Math.max(UNWIND, plunge / (2 * innerHeight));
-  plunge = Math.max(0, plunge + (distance < 0 ? distance * unwind : distance));
+  plunge = Math.max(0, plunge + distance);
 }
 
 function travel(distance, event) {
   if (!bottomed() || (distance <= 0 && !depth)) return false;
   if (event.cancelable) event.preventDefault();
-  shove(distance);
+  rise = distance < 0 ? RISE : 1;
+  shove(distance * rise);
   wake();
   return true;
 }
 
 function coast(dt) {
   if (!glide) return;
+  rise = 1;
   shove(glide * dt);
-  glide *= Math.exp(-dt / 0.5);
+  glide *= Math.exp(-dt / DRIFT);
   if (Math.abs(glide) < 20 || (glide < 0 && !plunge)) glide = 0;
 }
 
@@ -767,7 +770,7 @@ function carry() {
   if (plunge && runout && scrollY <= pageHeight - runout - innerHeight) {
     plunge = 0;
     glide = 0;
-    unwind = 0;
+    rise = 1;
   }
   const overscroll = overrun() > 0 ? "none" : "";
   if (document.documentElement.style.overscrollBehaviorY !== overscroll)
@@ -780,7 +783,19 @@ function carry() {
 
 function dive(event) {
   wheeling = true;
-  travel(event.deltaY * (event.deltaMode === 1 ? 16 : 1), event);
+  const distance = event.deltaY * (event.deltaMode === 1 ? 16 : 1);
+  if (!travel(distance, event)) return;
+  const now = performance.now();
+  const gap = wheel ? (now - wheel.time) / 1000 : 1;
+  const speed = distance / Math.min(Math.max(gap, 0.016), 0.15);
+  wheel = { time: now, speed: gap < 0.15 && wheel ? wheel.speed * 0.5 + speed * 0.5 : speed };
+  glide = 0;
+  clearTimeout(settle);
+  settle = setTimeout(() => {
+    glide = wheel.speed * 0.45;
+    wheel = null;
+    wake();
+  }, 90);
 }
 
 function drag(event) {
@@ -826,7 +841,9 @@ function reset() {
   depthSpeed = 0;
   plunge = 0;
   glide = 0;
-  unwind = 0;
+  clearTimeout(settle);
+  wheel = null;
+  rise = 1;
   fling = 0;
   path = createPath();
   velocity = [0, 0];
