@@ -2,7 +2,12 @@
   <img src="public/favicon.svg" width="96" alt="Infinite Scroll logo" />
 </p>
 
-<h3 align="center">Infinite Scroll</h3>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/title-dark.svg" />
+    <img src=".github/title-light.svg" alt="Infinite Scroll" height="64" />
+  </picture>
+</p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=flat&logo=javascript&logoColor=black" />
